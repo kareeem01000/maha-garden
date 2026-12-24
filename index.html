@@ -109,6 +109,7 @@ const SCRIPT = [
   'renderer.setAnimationLoop(t => composer.render(t));'
 ];
 const SPEED = 62, GAP = 0.07;
+let acc = 0.4;
 const sched = SCRIPT.map((text) => { const start = acc, dur = Math.max(0.32, text.length / SPEED); acc += dur + GAP; return { text, start, dur }; });
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
