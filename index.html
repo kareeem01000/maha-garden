@@ -569,7 +569,7 @@ function draw(t) {
 }
 
 // ---- loop ----
-let started = false, lastFrame = 0;
+let started = false, lastFrame = 0, rafPending = false;
 function frame() {
   lastFrame = performance.now();
   const t = nowT();
@@ -578,7 +578,7 @@ function frame() {
   if (t > 19.2) replayEl.classList.add('on');
   if (hintEl) { if (!touched && t > 2.2 && t < 12.5) hintEl.classList.add('on'); else hintEl.classList.remove('on'); }
   if (!dragging) ptrStr *= 0.94;
-  requestAnimationFrame(frame);
+  if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; frame(); }); }
 }
 if (gl) {
   resize();
