@@ -28,13 +28,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
 #caption.off{opacity:0}
 #endline{position:absolute;left:0;right:0;bottom:20px;padding:0 14px;text-align:center;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(21px,6.4vw,29px);line-height:1.25;color:#fff;opacity:0;transition:opacity .7s ease;text-shadow:0 0 26px rgba(255,206,228,.5),0 2px 12px rgba(0,0,0,.7)}
 #endline.on{opacity:1}
-#panel{margin:9px 9px 5px;background:rgba(17,17,24,.95);border:1px solid rgba(255,255,255,.075);border-radius:13px;overflow:hidden;box-shadow:0 -12px 44px rgba(0,0,0,.65)}
-.bar{display:flex;align-items:center;gap:7px;padding:9px 11px;background:#1a1a23;border-bottom:1px solid rgba(255,255,255,.06)}
-.dot{width:8.5px;height:8.5px;border-radius:50%;flex:0 0 auto}
 .r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
-.bar .file{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#a6a6ba;margin-left:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h{margin-left:auto;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;color:#9b8cae;white-space:nowrap}
-#code{margin:0;padding:9px 10px 11px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:clamp(9.6px,2.94vw,12px);line-height:1.6;color:#e6e6f0;overflow:hidden;white-space:pre;min-height:150px}
 #code .row{display:flex;gap:8px}
 #code .n{color:#454558;width:1.35em;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
 #code .t{white-space:pre;overflow:hidden;text-overflow:clip;flex:1 1 auto}
@@ -46,7 +40,6 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
 .pr{color:#cfc4ff}
 .cur{display:inline-block;width:.52em;height:1.05em;background:#ff6f9c;vertical-align:-.18em;border-radius:1px;animation:bl 1.05s steps(1) infinite}
 @keyframes bl{0%,55%{opacity:1}56%,100%{opacity:.15}}
-.foot{display:flex;align-items:center;gap:9px;padding:7px 11px;border-top:1px solid rgba(255,255,255,.06);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;color:#767690}
 .foot .live{background:#2ecc71;box-shadow:0 0 8px rgba(46,204,113,.8)}
 #hint{position:absolute;left:0;right:0;top:calc(46px + env(safe-area-inset-top));text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.24em;color:rgba(255,255,255,.42);opacity:0;transition:opacity 1.1s ease;pointer-events:none;z-index:3}
 #hint.on{opacity:1}
@@ -69,11 +62,6 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     <div id="caption"><b>POV: you said you wanted flowers.</b><b>he turned a whole garden into you &#129419;</b></div>
     <div id="endline"><span id="typed"></span><span id="caret">|</span></div>
   </div>
-  <div id="panel">
-    <div class="bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span class="file">her-garden &mdash; three.js</span><span class="h">for maha</span></div>
-    <pre id="code"></pre>
-    <div class="foot"><i class="dot live"></i><span>live</span><span>JavaScript</span><span id="pos">Ln 1, Col 1</span><span class="h">for maha</span></div>
-  </div>
   <div id="mark">for maha</div>
   <div id="hint">drag to stir the petals</div>
 </div>
@@ -88,79 +76,8 @@ const CFG = {
 };
 
 const $ = (s) => document.querySelector(s);
-const codeEl = $('#code'), posEl = $('#pos'), capEl = $('#caption'),
-      endEl = $('#endline'), typedEl = $('#typed'), caretEl = $('#caret'),
-      replayEl = $('#replay'), soundEl = $('#sound');
-
-// ---------------- the code panel ----------------
-const SCRIPT = [
-  '// for maha, from kareem',
-  'const garden = new HeartGarden({ flowers: 4200 });',
-  'camera.spiral({ from: 26, to: 0.95, turns: 1 });',
-  '// every flower twinkles like a fairy light',
-  'flower.glow = 0.66 + 0.36 * flicker(t * (5 + seed * 9));',
-  'onBeat(b => garden.ripple(b, { speed: 9 }));',
-  'sky.set({ night: true, moon: true, stars: 4000 });',
-  'const wings = swarm(3000, PALETTE).roam(garden.heart);',
-  'onBeat(7.48, () => wings.lift(vortex));',
-  CFG.photo ? '// her face, floating \u2014 made of 4200 petals'
-            : '// her name, floating \u2014 made of 4200 petals',
-  CFG.photo ? 'const her = petalSheet("her.png", { petals: 4200 });'
-            : 'const her = petalScript("' + CFG.name + '", { petals: 4200 });',
-  'her.float({ waves: 2, ripples: wings.landings });',
-  'her.bloom(14.3);',
-  'scene.add(garden, wings, her);',
-  'renderer.setAnimationLoop(t => composer.render(t));'
-];
-const SPEED = 62, GAP = 0.07;
-let acc = 0.4;
-const sched = SCRIPT.map((text) => { const start = acc, dur = Math.max(0.32, text.length / SPEED); acc += dur + GAP; return { text, start, dur }; });
-
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const KW = /^(const|new|let|return|true|false|null|for|if|await)$/;
-const FN = /^(HeartGarden|swarm|petalScript|petalSheet|onBeat|flicker|composer)$/;
-function hl(src) {
-  let out = '', i = 0, prevDot = false;
-  while (i < src.length) {
-    const rest = src.slice(i); let m;
-    if (rest.startsWith('//')) { out += '<span class="cm">' + esc(rest) + '</span>'; break; }
-    if ((m = rest.match(/^"[^"]*"?/))) { out += '<span class="st">' + esc(m[0]) + '</span>'; i += m[0].length; prevDot = false; continue; }
-    if ((m = rest.match(/^\d+(?:\.\d+)?/))) { out += '<span class="nu">' + m[0] + '</span>'; i += m[0].length; prevDot = false; continue; }
-    if ((m = rest.match(/^[A-Za-z_$\u0600-\u06FF][\w$\u0600-\u06FF]*/))) {
-      const w = m[0];
-      if (prevDot) out += '<span class="pr">' + w + '</span>';
-      else if (KW.test(w)) out += '<span class="kw">' + w + '</span>';
-      else if (FN.test(w)) out += '<span class="fn">' + w + '</span>';
-      else out += w;
-      i += w.length; prevDot = false; continue;
-    }
-    if ((m = rest.match(/^[{}()\[\];,.:=+\-*/<>!&|?]+/))) {
-      out += '<span class="pn">' + esc(m[0]) + '</span>';
-      prevDot = m[0].endsWith('.');
-      i += m[0].length; continue;
-    }
-    out += esc(src[i]); i++; prevDot = false;
-  }
-  return out;
-}
-let lastCode = '';
-function drawCode(t) {
-  let html = '', ln = 1, col = 1, active = -1;
-  for (let i = 0; i < sched.length; i++) {
-    const s = sched[i];
-    if (t < s.start - 0.001) break;
-    const n = Math.max(0, Math.min(s.text.length, Math.floor((t - s.start) * SPEED)));
-    const full = n >= s.text.length;
-    html += '<div class="row"><span class="n">' + (i + 1) + '</span><span class="t">' + hl(s.text.slice(0, n));
-    if (!full) { html += '<span class="cur"></span>'; }
-    html += '</span></div>';
-    ln = i + 1; col = n + 1; active = i;
-    if (!full) break;
-  }
-  if (active === -1) { html = '<div class="row"><span class="n">1</span><span class="t"><span class="cur"></span></span></div>'; ln = 1; col = 1; }
-  if (html !== lastCode) { codeEl.innerHTML = html; lastCode = html; }
-  posEl.textContent = 'Ln ' + ln + ', Col ' + col;
-}
+const capEl = $('#caption'), endEl = $('#endline'), typedEl = $('#typed'),
+      caretEl = $('#caret'), replayEl = $('#replay'), soundEl = $('#sound');
 
 // ---------------- closing line ----------------
 const LINE_START = 15.75;
@@ -645,11 +562,11 @@ function draw(t) {
 }
 
 // ---- loop ----
-let started = false;
+let started = false, lastFrame = 0;
 function frame() {
+  lastFrame = performance.now();
   const t = nowT();
   draw(t);
-  drawCode(t);
   drawLine(t);
   if (t > 19.2) replayEl.classList.add('on');
   if (hintEl) { if (!touched && t > 2.2 && t < 12.5) hintEl.classList.add('on'); else hintEl.classList.remove('on'); }
@@ -659,10 +576,13 @@ function frame() {
 if (gl) {
   resize();
   const q = new URLSearchParams(location.search);
-  if (q.get('still') !== null) { frozen = parseFloat(q.get('still')) || 0; draw(frozen); drawCode(frozen); drawLine(frozen); }
-  else requestAnimationFrame(frame);
+  if (q.get('still') !== null) { frozen = parseFloat(q.get('still')) || 0; draw(frozen); drawLine(frozen); }
+  else {
+    requestAnimationFrame(frame);
+    setInterval(() => { if (performance.now() - lastFrame > 400) frame(); }, 120);
+  }
 }
-window.__seek = (t) => { frozen = t; draw(t); drawCode(t); drawLine(t); };
+window.__seek = (t) => { frozen = t; draw(t); drawLine(t); };
 window.__play = () => { frozen = null; };
 window.__ready = () => !!portraitGroup;
 replayEl.addEventListener('click', () => { seek = -(performance.now() / 1000 - t0); frozen = null; lineDone = false; caretEl.style.opacity = 1; endEl.classList.remove('on'); capEl.classList.remove('off'); replayEl.classList.remove('on'); lastCode = ''; });
@@ -670,7 +590,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !S
 
 // ---- og card mode (?og) ----
 if (location.search.indexOf('og') >= 0) {
-  document.getElementById('panel').style.display = 'none';
   document.getElementById('mark').style.display = 'none';
   soundEl.style.display = 'none'; replayEl.style.display = 'none';
   capEl.style.display = 'none';
