@@ -104,8 +104,8 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     var gv = mc.createLinearGradient(0, 0, 0, PH);
     gv.addColorStop(0, 'rgba(0,0,0,0)');
     gv.addColorStop(0.09, 'rgba(0,0,0,1)');
-    gv.addColorStop(0.70, 'rgba(0,0,0,1)');
-    gv.addColorStop(0.94, 'rgba(0,0,0,0)');
+    gv.addColorStop(0.88, 'rgba(0,0,0,1)');
+    gv.addColorStop(1, 'rgba(0,0,0,0)');
     mc.fillStyle = gv; mc.fillRect(0, 0, PW, PH);
     var gh = mc.createLinearGradient(0, 0, PW, 0);
     gh.addColorStop(0, 'rgba(0,0,0,0)');
@@ -251,8 +251,10 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
 
     // a thin scatter of petals still drifting in front of her
     var front = 0.35 + 0.65 * photoOn;
+    var frontLim = PY + PH * 0.62;
     for (i = 0; i < petals.length; i += 3) {
       p = petals[i];
+      if (p.y > frontLim) continue;
       sz = SPRS * p.s * 0.85;
       a = 0.55 + 0.45 * Math.sin(t * 1.6 + p.ph);
       ctx.globalAlpha = (0.10 + 0.16 * a) * front;
