@@ -229,18 +229,33 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
     var photoOn = smooth((t - 2.6) / 1.8);
+    var half = SPRS / 2;
+    var i, p, sz, a;
+
+    // the petal field first, so it is what her portrait resolves out of
+    for (i = 0; i < petals.length; i++) {
+      p = petals[i];
+      sz = SPRS * p.s;
+      a = 0.55 + 0.45 * Math.sin(t * 1.6 + p.ph);
+      ctx.globalAlpha = 0.20 + 0.34 * a;
+      ctx.drawImage(SPR[p.k], p.x - sz / 2, p.y - sz / 2, sz, sz);
+    }
+    ctx.globalAlpha = 1;
+
+    // then her, actual photograph, on top so the face stays unmistakable
     if (imgOk && photoOn > 0.01 && photoM.width) {
-      ctx.globalAlpha = 0.96 * photoOn;
+      ctx.globalAlpha = 0.94 * photoOn;
       ctx.drawImage(photoM, PX, PY, PW, PH);
       ctx.globalAlpha = 1;
     }
 
-    var half = SPRS / 2;
-    for (var i = 0; i < petals.length; i++) {
-      var p = petals[i];
-      var sz = SPRS * p.s;
-      var a = 0.55 + 0.45 * Math.sin(t * 1.6 + p.ph);
-      ctx.globalAlpha = 0.16 + 0.30 * a;
+    // a thin scatter of petals still drifting in front of her
+    var front = 0.35 + 0.65 * photoOn;
+    for (i = 0; i < petals.length; i += 3) {
+      p = petals[i];
+      sz = SPRS * p.s * 0.85;
+      a = 0.55 + 0.45 * Math.sin(t * 1.6 + p.ph);
+      ctx.globalAlpha = (0.10 + 0.16 * a) * front;
       ctx.drawImage(SPR[p.k], p.x - sz / 2, p.y - sz / 2, sz, sz);
     }
     ctx.globalAlpha = 1;
